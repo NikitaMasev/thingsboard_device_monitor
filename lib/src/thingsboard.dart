@@ -17,6 +17,8 @@ class MonitorConfig {
     this.apiProbe,
     this.internetProbe,
     this.interval = const Duration(seconds: 30),
+    this.apiCheckInterval = const Duration(minutes: 2),
+    this.internetCheckInterval = const Duration(seconds: 30),
     bool allowLocalHttp = false,
   }) {
     final ip = InternetAddress.tryParse(server.host);
@@ -39,7 +41,9 @@ class MonitorConfig {
         provisionKey.isEmpty ||
         provisionSecret.isEmpty ||
         !RegExp(r'^[A-Za-z0-9_-]{1,32}$').hasMatch(prefix) ||
-        interval < const Duration(seconds: 5)) {
+        [interval, apiCheckInterval, internetCheckInterval].any(
+          (v) => v < const Duration(seconds: 5) || v > const Duration(days: 1),
+        )) {
       throw const FormatException('Invalid monitor configuration');
     }
     for (final uri in [apiProbe, internetProbe].whereType<Uri>()) {
@@ -58,6 +62,8 @@ class MonitorConfig {
   final String provisionSecret;
   final String prefix;
   final Duration interval;
+  final Duration apiCheckInterval;
+  final Duration internetCheckInterval;
   final Uri? apiProbe;
   final Uri? internetProbe;
 }
@@ -87,13 +93,17 @@ typedef Post =
     Future<({int status, String body})> Function(Uri url, Fields body);
 
 /// Never forward the provisioning secret or the device token through a redirect.
-Future<({int status, String body})> postJson(Uri url, Fields body) async {
+Future<({int status, String body})> postJson(Uri url, Fields body) =>
+    _request(url, body);
+Future<({int status, String body})> _request(Uri url, [Fields? body]) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
   Future<({int status, String body})> send() async {
-    final request = await client.postUrl(url);
+    final request = await client.openUrl(body == null ? 'GET' : 'POST', url);
     request.followRedirects = false;
-    request.headers.contentType = ContentType.json;
-    request.add(utf8.encode(jsonEncode(body)));
+    if (body != null) {
+      request.headers.contentType = ContentType.json;
+      request.add(utf8.encode(jsonEncode(body)));
+    }
     final response = await request.close();
     final bytes = <int>[];
     await for (final chunk in response) {
@@ -120,6 +130,8 @@ enum MonitorEvent {
   deviceInfoUnavailable,
   packageInfoUnavailable,
   attributesUpdated,
+  settingsUnavailable,
+  invalidSettings,
 }
 
 class ThingsBoardSession {
@@ -202,6 +214,20 @@ class ThingsBoardSession {
     await _upload(token, 'attributes', attributes);
     _token = token;
     return true;
+  }
+
+  Future<Map<String, dynamic>> readShared() async {
+    final url = _endpoint(_token!, 'attributes').replace(
+      queryParameters: {
+        'sharedKeys':
+            'heartbeatIntervalSec,apiCheckIntervalSec,internetCheckIntervalSec,internetUrls',
+      },
+    );
+    final response = await _request(url);
+    if (response.status != 200) throw MonitorEvent.settingsUnavailable;
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    if (!data.containsKey('shared')) return {};
+    return data['shared'] as Map<String, dynamic>;
   }
 
   Future<void> sendAttributes(Fields attributes) =>

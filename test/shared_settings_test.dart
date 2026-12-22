@@ -1,0 +1,204 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:device_monitor/device_monitor.dart';
+import 'package:device_monitor/src/diagnostics.dart';
+import 'package:device_monitor/src/monitor_settings.dart';
+import 'package:device_monitor/src/thingsboard.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'monitor_test.dart' show MemoryStore, ok, provisioned;
+
+MonitorConfig setup() => MonitorConfig(
+  server: Uri.parse('https://tb.example'),
+  prefix: 'test',
+  provisionKey: 'key',
+  provisionSecret: 'secret',
+  apiProbe: Uri.parse('https://api.example'),
+  internetProbe: Uri.parse('https://one.example'),
+);
+
+class Fixture {
+  final packets = <Fields>[];
+  final events = <MonitorEvent>[];
+  int reads = 0, api = 0, external = 0;
+  Map<String, dynamic> attrs = {};
+  bool fail = false;
+  late final monitor = DeviceMonitor.test(
+    ThingsBoardSession(
+      setup(),
+      MemoryStore(),
+      post: (uri, data) async {
+        if (uri.path.endsWith('/provision')) return provisioned(data);
+        if (uri.path.endsWith('/telemetry')) packets.add(data);
+        return ok;
+      },
+    ),
+    () async => {'model': 'Tablet'},
+    (_) async => {'networkType': 'Wi-Fi'},
+    readShared: () async {
+      reads++;
+      if (fail) throw TimeoutException('settings');
+      return attrs;
+    },
+    runProbe: (u, k) async {
+      if (k == 'api') {
+        api++;
+        return {'apiStatus': 'OK', 'apiLatencyMs': api};
+      }
+      external++;
+      return u!.host == 'bad.example'
+          ? {'internetStatus': 'TIMEOUT'}
+          : {'internetStatus': 'OK', 'internetHttpStatus': 204};
+    },
+    onEvent: events.add,
+  );
+  Future<void> start(WidgetTester t) async {
+    addTearDown(monitor.dispose);
+    monitor.start();
+    monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await t.pump();
+  }
+}
+
+void main() {
+  test(
+    'invalid fields are isolated, absent remote settings restore defaults',
+    () {
+      final base = MonitorSettings.defaults(setup());
+      var errors = 0;
+      final one = base.merge(
+        {
+          'heartbeatIntervalSec': 10,
+          'internetUrls': '["https://a.example","https://a.example"]',
+        },
+        base,
+        () => errors++,
+      );
+      expect(one.urls.single.host, 'a.example');
+      final two = one.merge(
+        {
+          'heartbeatIntervalSec': 0,
+          'internetUrls': ['https://127.0.0.1/'],
+          'apiCheckIntervalSec': 90,
+        },
+        base,
+        () => errors++,
+      );
+      expect(errors, 2);
+      expect(two.heartbeat.inSeconds, 10);
+      expect(two.api.inSeconds, 90);
+      expect(two.urls.single.host, 'a.example');
+      final three = two.merge({}, base, () => errors++);
+      expect(three.heartbeat.inSeconds, 30);
+      expect(three.api.inSeconds, 120);
+      expect(three.internet.inSeconds, 30);
+      expect(three.urls.single.host, 'one.example');
+      for (final url in [
+        'http://a.example/',
+        'https://a.example/?pw=x',
+        'https://u:p@a.example',
+        'https://device.local',
+        'https://a.example:8080',
+        'https://[::1]/',
+      ]) {
+        expect(
+          base
+              .merge(
+                {
+                  'internetUrls': [url],
+                },
+                base,
+                () => errors++,
+              )
+              .urls,
+          base.urls,
+        );
+      }
+      for (final value in [
+        '192.168.10.1',
+        '10.1.1.1',
+        '::1',
+        'fc00::1',
+        'fe80::1',
+        '127.0.0.1',
+        '169.254.1.1',
+      ]) {
+        expect(publicAddress(InternetAddress(value)), isFalse);
+      }
+    },
+  );
+  testWidgets('defaults are independent and do not reset every poll', (
+    t,
+  ) async {
+    final f = Fixture();
+    await f.start(t);
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(seconds: 30));
+    }
+    expect([f.reads, f.packets.length, f.api, f.external], [3, 5, 2, 5]);
+    expect(f.packets.map((p) => p['apiLatencyMs']), [1, 1, 1, 1, 2]);
+    f.monitor.dispose();
+  });
+  testWidgets(
+    'multiple addresses, independent intervals and live edits without reopening',
+    (t) async {
+      final f = Fixture();
+      f.attrs = {
+        'heartbeatIntervalSec': 10,
+        'apiCheckIntervalSec': 20,
+        'internetCheckIntervalSec': 15,
+        'internetUrls': ['https://one.example', 'https://bad.example'],
+      };
+      await f.start(t);
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(seconds: 10));
+      }
+      expect([f.packets.length, f.api, f.external], [6, 3, 8]);
+      expect(f.packets.last['internetStatus'], 'TIMEOUT');
+      final list =
+          jsonDecode(f.packets.last['internetResults']! as String)
+              as List<dynamic>;
+      expect(list.length, 2);
+      expect(list.first['httpStatus'], 204);
+      f.attrs = {
+        ...f.attrs,
+        'heartbeatIntervalSec': 5,
+        'internetUrls': <String>[],
+      };
+      await t.pump(const Duration(seconds: 10));
+      final prior = f.packets.length;
+      final count = f.external;
+      await t.pump(const Duration(seconds: 5));
+      expect(f.packets, hasLength(prior + 1));
+      expect(f.external, count);
+      expect(f.packets.last['internetStatus'], 'DISABLED');
+      expect(f.packets.last['internetResults'], '[]');
+      f.monitor.dispose();
+    },
+  );
+  testWidgets(
+    'settings failure preserves intervals and lifecycle stops all traffic',
+    (t) async {
+      final f = Fixture();
+      f.attrs = {'heartbeatIntervalSec': 10};
+      await f.start(t);
+      f.fail = true;
+      for (var i = 0; i < 7; i++) {
+        await t.pump(const Duration(seconds: 10));
+      }
+      expect(f.packets, hasLength(8));
+      expect(f.events, contains(MonitorEvent.settingsUnavailable));
+      final prior = [f.api, f.external, f.reads];
+      f.monitor.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      await t.pump(const Duration(minutes: 10));
+      expect([f.api, f.external, f.reads], prior);
+      f.fail = false;
+      f.monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await t.pump();
+      expect(f.packets, hasLength(9));
+      expect(f.api, 2);
+      f.monitor.dispose();
+    },
+  );
+}
