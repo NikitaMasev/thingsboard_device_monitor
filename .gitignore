@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+.pub/
+pubspec.lock
+.flutter-plugins*
+*.local.json
+.idea/
+*.iml

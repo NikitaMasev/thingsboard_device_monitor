@@ -1,0 +1,19 @@
+name: device_monitor
+description: Opt-in Android diagnostics and ThingsBoard device provisioning for Flutter.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.38.1'
+dependencies:
+  flutter:
+    sdk: flutter
+  battery_plus: ^7.1.2
+  connectivity_plus: ^7.3.1
+  device_info_plus: ^13.3.0
+  flutter_secure_storage: ^11.2.0
+  package_info_plus: ^10.2.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
