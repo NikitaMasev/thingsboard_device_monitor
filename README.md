@@ -1,6 +1,6 @@
 # device_monitor
 
-Локальный Flutter-пакет для экспериментов с Android и ThingsBoard. Пинг и внешняя проверка выполняются раз в 30 секунд, проверка API — раз в две минуты. Работает, пока приложение находится в состоянии `resumed`.
+Локальный Flutter-пакет для экспериментов с Android и ThingsBoard. По умолчанию пинг в ThingsBoard, проверка API и проверка внешних адресов выполняются раз в минуту. Работает, пока приложение находится в состоянии `resumed`.
 
 ## Подключение
 
@@ -29,9 +29,9 @@ DeviceMonitor startMonitor() {
       provisionKey: key,
       provisionSecret: secret,
       apiProbe: Uri.https('api.example.com', '/health'),
-      interval: const Duration(seconds: 30),
-      apiCheckInterval: const Duration(minutes: 2),
-      internetCheckInterval: const Duration(seconds: 30),
+      interval: const Duration(minutes: 1),
+      apiCheckInterval: const Duration(minutes: 1),
+      internetCheckInterval: const Duration(minutes: 1),
     ),
     metrics: () => {'appUptimeSec': uptime.elapsed.inSeconds},
   )..start();
@@ -51,13 +51,13 @@ DeviceMonitor startMonitor() {
 
 ## Удалённая конфигурация через ThingsBoard
 
-В карточке устройства откройте **Attributes → Shared attributes**. Интервалы задаются целым числом секунд (Integer, от 5 до 86 400). Для списка используйте тип JSON. Ниже приведён пример настроек с одним внешним адресом.
+В карточке устройства откройте **Attributes → Shared attributes**. Интервалы задаются целым числом секунд (Integer, от 5 до 86 400). Для списка используйте тип JSON. Пример настроек с минутными интервалами и одним внешним адресом приведён ниже.
 
 ```json
 {
-  "heartbeatIntervalSec": 30,
-  "apiCheckIntervalSec": 120,
-  "internetCheckIntervalSec": 30,
+  "heartbeatIntervalSec": 60,
+  "apiCheckIntervalSec": 60,
+  "internetCheckIntervalSec": 60,
   "internetUrls": ["https://connectivitycheck.gstatic.com/generate_204"]
 }
 ```

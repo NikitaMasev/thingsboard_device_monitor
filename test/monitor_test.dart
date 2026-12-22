@@ -227,7 +227,7 @@ void main() {
       ]);
       expect(heartbeats, [1]);
       for (var i = 0; i < 3; i++) {
-        await tester.pump(const Duration(seconds: 30));
+        await tester.pump(const Duration(minutes: 1));
       }
       monitor.dispose();
       expect(heartbeats, [1, 2, 3, 4]);
@@ -279,7 +279,7 @@ void main() {
     monitor.start();
     monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await tester.pump();
-    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(minutes: 1));
     monitor.dispose();
     expect(reads, 1);
     expect(uploads, 1);
@@ -310,7 +310,7 @@ void main() {
     monitor.start();
     monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await tester.pump();
-    await tester.pump(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 61));
     monitor.dispose();
     expect(
       events,

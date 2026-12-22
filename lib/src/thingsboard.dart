@@ -16,9 +16,9 @@ class MonitorConfig {
     required this.prefix,
     this.apiProbe,
     this.internetProbe,
-    this.interval = const Duration(seconds: 30),
-    this.apiCheckInterval = const Duration(minutes: 2),
-    this.internetCheckInterval = const Duration(seconds: 30),
+    this.interval = const Duration(minutes: 1),
+    this.apiCheckInterval = const Duration(minutes: 1),
+    this.internetCheckInterval = const Duration(minutes: 1),
     bool allowLocalHttp = false,
   }) {
     final ip = InternetAddress.tryParse(server.host);

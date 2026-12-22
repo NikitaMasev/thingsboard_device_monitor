@@ -90,9 +90,9 @@ void main() {
       expect(two.api.inSeconds, 90);
       expect(two.urls.single.host, 'a.example');
       final three = two.merge({}, base, () => errors++);
-      expect(three.heartbeat.inSeconds, 30);
-      expect(three.api.inSeconds, 120);
-      expect(three.internet.inSeconds, 30);
+      expect(three.heartbeat.inSeconds, 60);
+      expect(three.api.inSeconds, 60);
+      expect(three.internet.inSeconds, 60);
       expect(three.urls.single.host, 'one.example');
       for (final url in [
         'http://a.example/',
@@ -128,16 +128,22 @@ void main() {
       }
     },
   );
-  testWidgets('defaults are independent and do not reset every poll', (
+  testWidgets('all three defaults run once a minute across settings polls', (
     t,
   ) async {
     final f = Fixture();
     await f.start(t);
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(seconds: 30));
+    for (var i = 0; i <= 4; i++) {
+      if (i > 0) await t.pump(const Duration(seconds: 30));
+      final count = 1 + i ~/ 2;
+      expect([
+        f.reads,
+        f.packets.length,
+        f.api,
+        f.external,
+      ], everyElement(count));
     }
-    expect([f.reads, f.packets.length, f.api, f.external], [3, 5, 2, 5]);
-    expect(f.packets.map((p) => p['apiLatencyMs']), [1, 1, 1, 1, 2]);
+    expect(f.packets.map((p) => p['apiLatencyMs']), [1, 2, 3]);
     f.monitor.dispose();
   });
   testWidgets(
@@ -197,7 +203,7 @@ void main() {
       f.monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
       await t.pump();
       expect(f.packets, hasLength(9));
-      expect(f.api, 2);
+      expect([f.api, f.external, f.reads], prior.map((n) => n + 1));
       f.monitor.dispose();
     },
   );
