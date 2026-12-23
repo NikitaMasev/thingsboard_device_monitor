@@ -1,4 +1,4 @@
-name: device_monitor
+name: thingsboard_device_monitor
 description: Opt-in Android diagnostics and ThingsBoard device provisioning for Flutter.
 version: 0.1.0
 publish_to: none

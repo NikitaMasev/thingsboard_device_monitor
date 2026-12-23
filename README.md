@@ -1,4 +1,4 @@
-# device_monitor
+# thingsboard_device_monitor
 
 Локальный Flutter-пакет для экспериментов с Android и ThingsBoard. По умолчанию пинг в ThingsBoard, проверка API и проверка внешних адресов выполняются раз в минуту. Работает, пока приложение находится в состоянии `resumed`.
 
@@ -8,14 +8,14 @@
 
 ```yaml
 dependencies:
-  device_monitor:
-    path: ../device_monitor
+  thingsboard_device_monitor:
+    path: ../thingsboard_device_monitor
 ```
 
 Android-приложению нужны разрешения `INTERNET` и `ACCESS_NETWORK_STATE`. Выберите профиль ThingsBoard с включённым **Allow creating new devices**. В одном корневом State после инициализации Flutter создайте экземпляр и запустите его. В `dispose` вызовите `monitor.dispose()`.
 
 ```dart
-import 'package:device_monitor/device_monitor.dart';
+import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
 
 DeviceMonitor startMonitor() {
   const key = String.fromEnvironment('TB_PROVISION_KEY');

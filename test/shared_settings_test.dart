@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:device_monitor/device_monitor.dart';
-import 'package:device_monitor/src/diagnostics.dart';
-import 'package:device_monitor/src/monitor_settings.dart';
-import 'package:device_monitor/src/thingsboard.dart';
+import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
+import 'package:thingsboard_device_monitor/src/diagnostics.dart';
+import 'package:thingsboard_device_monitor/src/monitor_settings.dart';
+import 'package:thingsboard_device_monitor/src/thingsboard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'monitor_test.dart' show MemoryStore, ok, provisioned;
