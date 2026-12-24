@@ -1,36 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
 import 'package:thingsboard_device_monitor/src/thingsboard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class MemoryStore implements CredentialStore {
-  final values = <String, String>{};
-  @override
-  Future<String?> read(String key) async => values[key];
-  @override
-  Future<void> write(String key, String value) async {
-    values[key] = value;
-  }
-}
-
-MonitorConfig config([String url = 'https://tb.example']) => MonitorConfig(
-  server: Uri.parse(url),
-  prefix: 'test',
-  provisionKey: 'key',
-  provisionSecret: 'secret',
-);
-const ok = (status: 200, body: '');
-({int status, String body}) provisioned(Fields f) => (
-  status: 200,
-  body: jsonEncode({
-    'status': 'SUCCESS',
-    'credentialsType': 'ACCESS_TOKEN',
-    'credentialsValue': f['token'],
-  }),
-);
+import 'support/session_fixture.dart';
 
 void main() {
   test('refuses HTTP by default and credentials in the server URL', () {

@@ -7,7 +7,7 @@ import 'package:thingsboard_device_monitor/src/monitor_settings.dart';
 import 'package:thingsboard_device_monitor/src/thingsboard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'monitor_test.dart' show MemoryStore, ok, provisioned;
+import 'support/session_fixture.dart';
 
 MonitorConfig setup() => MonitorConfig(
   server: Uri.parse('https://tb.example'),
