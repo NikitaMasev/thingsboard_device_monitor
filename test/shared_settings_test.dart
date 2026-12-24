@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
-import 'package:thingsboard_device_monitor/src/diagnostics.dart';
-import 'package:thingsboard_device_monitor/src/monitor_settings.dart';
-import 'package:thingsboard_device_monitor/src/thingsboard.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thingsboard_device_monitor/src/domain/contracts/connectivity_probe.dart';
+import 'package:thingsboard_device_monitor/src/domain/models/monitor_settings.dart';
+import 'package:thingsboard_device_monitor/src/domain/models/probe_result.dart';
+import 'package:thingsboard_device_monitor/src/infra/network/https_connectivity_probe.dart';
+import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
+
 import 'support/session_fixture.dart';
 
 MonitorConfig setup() => MonitorConfig(
@@ -21,42 +24,52 @@ MonitorConfig setup() => MonitorConfig(
 class Fixture {
   final packets = <Fields>[];
   final events = <MonitorEvent>[];
-  int reads = 0, api = 0, external = 0;
+  int reads = 0;
+  int api = 0;
+  int external = 0;
   Map<String, dynamic> attrs = {};
   bool fail = false;
-  late final monitor = DeviceMonitor.test(
-    ThingsBoardSession(
+  late final monitor = testMonitor(
+    testSession(
       setup(),
       MemoryStore(),
+      readShared: () async {
+        reads++;
+        if (fail) {
+          throw TimeoutException('settings');
+        }
+        return attrs;
+      },
+
       post: (uri, data) async {
-        if (uri.path.endsWith('/provision')) return provisioned(data);
-        if (uri.path.endsWith('/telemetry')) packets.add(data);
+        if (uri.path.endsWith('/provision')) {
+          return provisioned(data);
+        }
+        if (uri.path.endsWith('/telemetry')) {
+          packets.add(data);
+        }
         return ok;
       },
     ),
     () async => {'model': 'Tablet'},
     (_) async => {'networkType': 'Wi-Fi'},
-    readShared: () async {
-      reads++;
-      if (fail) throw TimeoutException('settings');
-      return attrs;
-    },
     runProbe: (u, k) async {
-      if (k == 'api') {
+      if (k == ProbeTarget.api) {
         api++;
-        return {'apiStatus': 'OK', 'apiLatencyMs': api};
+        return ProbeResult.http(statusCode: 200, latencyMs: api);
       }
       external++;
-      return u!.host == 'bad.example'
-          ? {'internetStatus': 'TIMEOUT'}
-          : {'internetStatus': 'OK', 'internetHttpStatus': 204};
+      return u.host == 'bad.example'
+          ? const ProbeResult(ProbeStatus.timeout)
+          : ProbeResult.http(statusCode: 204, latencyMs: 1);
     },
     onEvent: events.add,
   );
   Future<void> start(WidgetTester t) async {
     addTearDown(monitor.dispose);
-    monitor.start();
-    monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    monitor
+      ..start()
+      ..didChangeAppLifecycleState(AppLifecycleState.resumed);
     await t.pump();
   }
 }
@@ -134,7 +147,9 @@ void main() {
     final f = Fixture();
     await f.start(t);
     for (var i = 0; i <= 4; i++) {
-      if (i > 0) await t.pump(const Duration(seconds: 30));
+      if (i > 0) {
+        await t.pump(const Duration(seconds: 30));
+      }
       final count = 1 + i ~/ 2;
       expect([
         f.reads,
@@ -147,15 +162,15 @@ void main() {
     f.monitor.dispose();
   });
   testWidgets(
-    'multiple addresses, independent intervals and live edits without reopening',
+    'multiple addresses, independent intervals and live edits',
     (t) async {
-      final f = Fixture();
-      f.attrs = {
-        'heartbeatIntervalSec': 10,
-        'apiCheckIntervalSec': 20,
-        'internetCheckIntervalSec': 15,
-        'internetUrls': ['https://one.example', 'https://bad.example'],
-      };
+      final f = Fixture()
+        ..attrs = {
+          'heartbeatIntervalSec': 10,
+          'apiCheckIntervalSec': 20,
+          'internetCheckIntervalSec': 15,
+          'internetUrls': ['https://one.example', 'https://bad.example'],
+        };
       await f.start(t);
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(seconds: 10));
@@ -166,7 +181,7 @@ void main() {
           jsonDecode(f.packets.last['internetResults']! as String)
               as List<dynamic>;
       expect(list.length, 2);
-      expect(list.first['httpStatus'], 204);
+      expect((list.first as Map<String, dynamic>)['httpStatus'], 204);
       f.attrs = {
         ...f.attrs,
         'heartbeatIntervalSec': 5,
@@ -186,8 +201,7 @@ void main() {
   testWidgets(
     'settings failure preserves intervals and lifecycle stops all traffic',
     (t) async {
-      final f = Fixture();
-      f.attrs = {'heartbeatIntervalSec': 10};
+      final f = Fixture()..attrs = {'heartbeatIntervalSec': 10};
       await f.start(t);
       f.fail = true;
       for (var i = 0; i < 7; i++) {

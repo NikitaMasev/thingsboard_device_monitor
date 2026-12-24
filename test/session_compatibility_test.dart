@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thingsboard_device_monitor/src/thingsboard.dart';
+
 import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
 
 import 'support/session_fixture.dart';
@@ -19,7 +19,7 @@ void main() {
       'ready': true,
     });
     final actions = <String>[];
-    final session = ThingsBoardSession(
+    final session = testSession(
       config(),
       store,
       post: (final uri, final payload) async {
@@ -35,10 +35,11 @@ void main() {
 
   test('a corrupt identity never causes silent registration', () async {
     final store = MemoryStore();
-    final key = 'tb.v1.${base64Url.encode(utf8.encode('https://tb.example|test|key'))}';
+    final key =
+        'tb.v1.${base64Url.encode(utf8.encode('https://tb.example|test|key'))}';
     store.values[key] = '{bad';
     var calls = 0;
-    final session = ThingsBoardSession(
+    final session = testSession(
       config(),
       store,
       post: (final uri, final payload) async {
@@ -56,26 +57,26 @@ void main() {
   ) async {
     final sample = Completer<Fields>();
     final packets = <Fields>[];
-    final monitor = DeviceMonitor.test(
-      ThingsBoardSession(
-        config(),
-        MemoryStore(),
-        post: (final uri, final body) async {
-          if (uri.path.endsWith('/provision')) {
-            return provisioned(body);
-          }
-          if (uri.path.endsWith('/telemetry')) {
-            packets.add(body);
-          }
-          return ok;
-        },
-      ),
-      () async => {'model': 'demo'},
-      (_) => sample.future,
-    );
-    monitor
-      ..start()
-      ..didChangeAppLifecycleState(AppLifecycleState.resumed);
+    final monitor =
+        testMonitor(
+            testSession(
+              config(),
+              MemoryStore(),
+              post: (final uri, final body) async {
+                if (uri.path.endsWith('/provision')) {
+                  return provisioned(body);
+                }
+                if (uri.path.endsWith('/telemetry')) {
+                  packets.add(body);
+                }
+                return ok;
+              },
+            ),
+            () async => {'model': 'demo'},
+            (_) => sample.future,
+          )
+          ..start()
+          ..didChangeAppLifecycleState(AppLifecycleState.resumed);
     await tester.pump();
     monitor.dispose();
     sample.complete({'batteryPercent': 41});
