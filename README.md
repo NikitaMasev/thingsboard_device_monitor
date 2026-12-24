@@ -25,10 +25,10 @@ DeviceMonitor startMonitor() {
   return DeviceMonitor(
     MonitorConfig(
       server: Uri.parse(server),
-      prefix: 'TEST',
+      prefix: 'APP',
       provisionKey: key,
       provisionSecret: secret,
-      apiProbe: Uri.https('api.example.com', '/health'),
+      apiProbe: Uri.https('api.example.com', '/'),
       interval: const Duration(minutes: 1),
       apiCheckInterval: const Duration(minutes: 1),
       internetCheckInterval: const Duration(minutes: 1),
