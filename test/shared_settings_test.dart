@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thingsboard_device_monitor/src/domain/contracts/connectivity_probe.dart';
 import 'package:thingsboard_device_monitor/src/domain/models/monitor_settings.dart';
 import 'package:thingsboard_device_monitor/src/domain/models/probe_result.dart';
 import 'package:thingsboard_device_monitor/src/infra/network/https_connectivity_probe.dart';
@@ -54,19 +53,23 @@ class Fixture {
     ),
     () async => {'model': 'Tablet'},
     (_) async => {'networkType': 'Wi-Fi'},
-    runProbe: (u, k) async {
-      if (k == ProbeTarget.api) {
+    runProbe: (final url, final target) async {
+      if (target == ProbeTarget.api) {
         api++;
         final delayed = pendingApi;
         if (delayed != null) {
           return delayed.future;
         }
-        return ProbeResult.http(statusCode: 200, latencyMs: api);
+        return ProbeResult.http(
+          target: target,
+          statusCode: 403,
+          latencyMs: api,
+        );
       }
       external++;
-      return u.host == 'bad.example'
+      return url.host == 'bad.example'
           ? const ProbeResult(ProbeStatus.timeout)
-          : ProbeResult.http(statusCode: 204, latencyMs: 1);
+          : ProbeResult.http(target: target, statusCode: 204, latencyMs: 1);
     },
     onEvent: events.add,
   );
@@ -97,7 +100,7 @@ void main() {
     final packet = fixture.packets.single;
     expect(packet['apiStatus'], 'OK');
     expect(packet['apiLatencyMs'], 2);
-    expect(packet['apiHttpStatus'], 200);
+    expect(packet['apiHttpStatus'], 403);
     fixture.monitor.dispose();
   });
 

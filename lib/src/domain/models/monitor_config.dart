@@ -67,6 +67,10 @@ class MonitorConfig {
   final Duration interval;
   final Duration apiCheckInterval;
   final Duration internetCheckInterval;
+
+  /// An unauthenticated HEAD checks reachability. Every HTTP response counts.
   final Uri? apiProbe;
+
+  /// A public HTTPS endpoint. Expect 2xx, or exactly 204 for /generate_204.
   final Uri? internetProbe;
 }

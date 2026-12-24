@@ -1,5 +1,7 @@
 import 'package:thingsboard_device_monitor/src/domain/models/monitor_config.dart';
 
+enum ProbeTarget { api, internet }
+
 enum ProbeStatus {
   ok('OK'),
   disabled('DISABLED'),
@@ -20,12 +22,16 @@ enum ProbeStatus {
 final class ProbeResult {
   const ProbeResult(this.status, {this.httpStatus, this.latencyMs});
 
+  /// Any HTTP response confirms API reachability. External checks also
+  /// validate the response to detect redirects and captive portals.
   factory ProbeResult.http({
+    required final ProbeTarget target,
     required final int statusCode,
     required final int latencyMs,
     final int? expectedCode,
   }) => ProbeResult(
     switch (statusCode) {
+      _ when target == ProbeTarget.api => ProbeStatus.ok,
       >= 300 && < 400 => ProbeStatus.redirect,
       < 200 || >= 400 => ProbeStatus.httpError,
       _ when expectedCode != null && statusCode != expectedCode =>

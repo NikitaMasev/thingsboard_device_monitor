@@ -23,6 +23,7 @@ final class HttpsConnectivityProbe implements ConnectivityProbe {
     try {
       final code = await _head(client, uri).timeout(_requestTimeout);
       return ProbeResult.http(
+        target: target,
         statusCode: code,
         latencyMs: watch.elapsedMilliseconds,
         expectedCode: external && uri.path == '/generate_204' ? 204 : null,
