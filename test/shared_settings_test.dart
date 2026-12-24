@@ -26,6 +26,7 @@ class Fixture {
   final events = <MonitorEvent>[];
   int reads = 0;
   int api = 0;
+  Completer<ProbeResult>? pendingApi;
   int external = 0;
   Map<String, dynamic> attrs = {};
   bool fail = false;
@@ -56,6 +57,10 @@ class Fixture {
     runProbe: (u, k) async {
       if (k == ProbeTarget.api) {
         api++;
+        final delayed = pendingApi;
+        if (delayed != null) {
+          return delayed.future;
+        }
         return ProbeResult.http(statusCode: 200, latencyMs: api);
       }
       external++;
@@ -75,6 +80,27 @@ class Fixture {
 }
 
 void main() {
+  testWidgets('a late HTTPS result cannot replace the check after resume', (
+    final tester,
+  ) async {
+    final pending = Completer<ProbeResult>();
+    final fixture = Fixture()..pendingApi = pending;
+    await fixture.start(tester);
+    expect(fixture.packets, isEmpty);
+    fixture.monitor.didChangeAppLifecycleState(AppLifecycleState.paused);
+    fixture.pendingApi = null;
+    fixture.monitor.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(fixture.api, 2);
+    pending.complete(const ProbeResult(ProbeStatus.timeout));
+    await tester.pump();
+    final packet = fixture.packets.single;
+    expect(packet['apiStatus'], 'OK');
+    expect(packet['apiLatencyMs'], 2);
+    expect(packet['apiHttpStatus'], 200);
+    fixture.monitor.dispose();
+  });
+
   test(
     'invalid fields are isolated, absent remote settings restore defaults',
     () {
