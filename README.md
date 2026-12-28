@@ -20,7 +20,13 @@ Create a device profile named `Mobile Monitor`. Under **Device provisioning**, s
 
 ### 2. Add the package
 
-Requires Flutter 3.44+, Dart 3.12+ and Android API 24+. To use the GitHub version, add the following dependency to `pubspec.yaml`. For reproducible builds, replace `main` with a tested commit SHA.
+Requires Flutter 3.44+, Dart 3.12+ and Android API 24+. Run this command from your Flutter app directory to install the package from pub.dev.
+
+```sh
+flutter pub add thingsboard_device_monitor
+```
+
+To use the GitHub version instead, add the following dependency to `pubspec.yaml`. For reproducible builds, replace `main` with a tested commit SHA.
 
 ```yaml
 dependencies:
@@ -30,7 +36,7 @@ dependencies:
       ref: main
 ```
 
-For a local checkout use `path: ../thingsboard_device_monitor` instead of the `git` block. After the first pub.dev release you can use `flutter pub add thingsboard_device_monitor`. Run `flutter pub get` and add these permissions under `<manifest>` in `android/app/src/main/AndroidManifest.xml`.
+For a local checkout use `path: ../thingsboard_device_monitor` instead of the `git` block. If you edited `pubspec.yaml` manually, run `flutter pub get`. Add these permissions under `<manifest>` in `android/app/src/main/AndroidManifest.xml`.
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
@@ -165,7 +171,13 @@ Provisioning credentials can be extracted from an APK. Restrict enrollment, use 
 
 ### 2. Подключите зависимость
 
-Нужны Flutter 3.44+, Dart 3.12+ и Android API 24+. Для установки из GitHub добавьте в `pubspec.yaml` зависимость. Вместо `main` можно закрепить SHA проверенного коммита.
+Нужны Flutter 3.44+, Dart 3.12+ и Android API 24+. Установите пакет с pub.dev из каталога Flutter-приложения.
+
+```sh
+flutter pub add thingsboard_device_monitor
+```
+
+Для установки из GitHub добавьте в `pubspec.yaml` зависимость. Вместо `main` можно закрепить SHA проверенного коммита.
 
 ```yaml
 dependencies:
@@ -175,7 +187,7 @@ dependencies:
       ref: main
 ```
 
-Для локальной копии замените блок `git` на `path: ../thingsboard_device_monitor`. После релиза на pub.dev можно использовать `flutter pub add thingsboard_device_monitor`. Выполните `flutter pub get` и добавьте разрешения в `android/app/src/main/AndroidManifest.xml` внутри `<manifest>`.
+Для локальной копии замените блок `git` на `path: ../thingsboard_device_monitor`. Если меняли `pubspec.yaml` вручную, выполните `flutter pub get`. Добавьте разрешения в `android/app/src/main/AndroidManifest.xml` внутри `<manifest>`.
 
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
