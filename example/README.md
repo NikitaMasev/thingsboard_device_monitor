@@ -1,6 +1,6 @@
 # Device Monitor example
 
-Use an Android device or emulator (API 24+). Follow the [ThingsBoard setup guide](../docs/thingsboard.md) and copy `config.example.json` to `config.local.json`. Replace the origin and credentials. Replace or remove the optional HTTPS probe URLs. Keep this file private.
+Use an Android device or emulator (API 24+). Follow the [ThingsBoard setup guide](../doc/thingsboard.md) and copy `config.example.json` to `config.local.json`. Replace the origin and credentials. Replace or remove the optional HTTPS probe URLs. Keep this file private.
 
 ```sh
 flutter pub get

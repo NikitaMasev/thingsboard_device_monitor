@@ -1,6 +1,6 @@
 # thingsboard_device_monitor
 
-[English](#english) · [Русский](#russian) · [Example](example/lib/main.dart) · [Dashboard](docs/thingsboard.md)
+[English](#english) · [Русский](#russian) · [Example](example/lib/main.dart) · [Dashboard](doc/thingsboard.md)
 
 <a id="english"></a>
 
@@ -8,9 +8,9 @@
 
 Monitor Android app installations from ThingsBoard. The Flutter package registers each installation, sends heartbeats while the app is in use, and reports network conditions, battery level and HTTPS reachability. This is an independent community package.
 
-![Fleet with heartbeat freshness and HTTPS results](docs/images/fleet.png)
+![Fleet with heartbeat freshness and HTTPS results](doc/images/fleet.png)
 
-[Full ThingsBoard guide](docs/thingsboard.md) · [Device history](docs/images/device.png) · [Android example](docs/images/android.png)
+[Full ThingsBoard guide](doc/thingsboard.md) · [Device history](doc/images/device.png) · [Android example](doc/images/android.png)
 
 ### 1. Prepare ThingsBoard
 
@@ -114,7 +114,7 @@ flutter run --dart-define-from-file=config.local.json
 
 ### 5. Import the dashboard
 
-Import [widget.json](thingsboard/widget.json) as a **widgets bundle**, then [dashboard.json](thingsboard/dashboard.json) as a **dashboard**. Open **Device Monitor**, check the `Mobile Monitor` device type alias and select a device. Choose EN or RU in the toolbar. See [the illustrated guide](docs/thingsboard.md) for permissions, configuration and troubleshooting.
+Import [widget.json](thingsboard/widget.json) as a **widgets bundle**, then [dashboard.json](thingsboard/dashboard.json) as a **dashboard**. Open **Device Monitor**, check the `Mobile Monitor` device type alias and select a device. Choose EN or RU in the toolbar. See [the illustrated guide](doc/thingsboard.md) for permissions, configuration and troubleshooting.
 
 ### Configuration
 
@@ -191,9 +191,9 @@ A missing HTTP code or duration is `-1`. Any HTTP response from the backend, inc
 
 Пакет для мониторинга установок Android-приложений через ThingsBoard. Он регистрирует установку, отправляет пинги во время работы приложения, проверяет доступность адресов и сообщает о сети и заряде. Это независимый проект сообщества.
 
-![Карточка устройства с историей пингов](docs/images/device-ru.png)
+![Карточка устройства с историей пингов](doc/images/device-ru.png)
 
-[Настройка ThingsBoard](docs/thingsboard.ru.md) · [Список устройств](docs/images/fleet-ru.png) · [Пример Android](docs/images/android.png)
+[Настройка ThingsBoard](doc/thingsboard.ru.md) · [Список устройств](doc/images/fleet-ru.png) · [Пример Android](doc/images/android.png)
 
 ### 1. Подготовьте ThingsBoard
 
@@ -297,7 +297,7 @@ flutter run --dart-define-from-file=config.local.json
 
 ### 5. Импортируйте дашборд
 
-Сначала импортируйте [widget.json](thingsboard/widget.json) как **комплект виджетов**, затем [dashboard.json](thingsboard/dashboard.json) как **дашборд**. Откройте **Device Monitor**, проверьте фильтр по типу устройства `Mobile Monitor` и выберите устройство. Для переключения языка используйте EN или RU. Подробности и скриншоты есть в [инструкции](docs/thingsboard.ru.md).
+Сначала импортируйте [widget.json](thingsboard/widget.json) как **комплект виджетов**, затем [dashboard.json](thingsboard/dashboard.json) как **дашборд**. Откройте **Device Monitor**, проверьте фильтр по типу устройства `Mobile Monitor` и выберите устройство. Для переключения языка используйте EN или RU. Подробности и скриншоты есть в [инструкции](doc/thingsboard.ru.md).
 
 ### Параметры MonitorConfig
 
