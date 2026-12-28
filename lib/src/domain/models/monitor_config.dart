@@ -1,9 +1,16 @@
 import 'dart:io';
 
+/// JSON-compatible device attributes or flat time-series values.
 typedef Fields = Map<String, Object>;
 
-/// Plain HTTP requires an explicit opt-in for a local lab.
+/// Local defaults and provisioning credentials for one installation.
+///
+/// Remote shared attributes override intervals and external targets.
 class MonitorConfig {
+  /// Validates the server origin, credentials, prefix, probes and intervals.
+  ///
+  /// Throws [FormatException] for invalid input. Use HTTPS in production.
+  /// Set [allowLocalHttp] only in a lab with localhost or private IPv4.
   MonitorConfig({
     required this.server,
     required this.provisionKey,
@@ -54,18 +61,35 @@ class MonitorConfig {
     }
   }
 
+  /// Longest accepted heartbeat or check interval.
   static const maxInterval = Duration(days: 1);
+
+  /// Whether [value] is between five seconds and one day, inclusive.
   static bool validInterval(final Duration value) =>
       value >= const Duration(seconds: 5) && value <= maxInterval;
 
   /// Maximum UTF-8 bytes per telemetry request, including project fields.
   final int maxTelemetryBytes;
+
+  /// ThingsBoard origin with optional port, without a path or credentials.
   final Uri server;
+
+  /// Device profile provisioning key. Changing it selects another identity.
   final String provisionKey;
+
+  /// Shared profile secret. A distributed client cannot keep this confidential.
   final String provisionSecret;
+
+  /// Stable name prefix of 1–32 ASCII letters, digits, underscores or hyphens.
   final String prefix;
+
+  /// Local heartbeat period. Defaults to one minute.
   final Duration interval;
+
+  /// Local backend probe period. Defaults to one minute.
   final Duration apiCheckInterval;
+
+  /// Local external probe period. Defaults to one minute.
   final Duration internetCheckInterval;
 
   /// An unauthenticated HEAD checks reachability. Every HTTP response counts.

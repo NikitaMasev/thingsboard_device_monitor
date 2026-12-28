@@ -12,6 +12,10 @@ import 'package:thingsboard_device_monitor/src/infra/services/android_device_inf
 
 /// One foreground monitor per application scope. Pair [start] with [dispose].
 class DeviceMonitor with WidgetsBindingObserver {
+  /// Creates an idle monitor with optional application metrics and observers.
+  ///
+  /// Call [start] after Flutter bindings have been initialized. Creating this
+  /// instance alone does not provision a device or send requests.
   DeviceMonitor(
     final MonitorConfig config, {
     this.metrics,
@@ -30,6 +34,7 @@ class DeviceMonitor with WidgetsBindingObserver {
          onFailure: onFailure,
        );
 
+  /// Injects a scheduler for tests inside this package.
   @visibleForTesting
   DeviceMonitor.test(this._scheduler)
     : metrics = _scheduler.metrics,
@@ -37,11 +42,22 @@ class DeviceMonitor with WidgetsBindingObserver {
       onFailure = _scheduler.onFailure;
 
   final MonitoringScheduler _scheduler;
+
+  /// Additional JSON-compatible fields to collect for each heartbeat.
+  ///
+  /// Built-in fields take precedence. Collection times out after two seconds.
   final FutureOr<Fields> Function()? metrics;
+
+  /// Observes lifecycle, collection and delivery events without raw payloads.
   final void Function(MonitorEvent)? onEvent;
+
+  /// Receives sanitized storage, settings and delivery failure details.
   final void Function(MonitorException)? onFailure;
   bool _started = false;
 
+  /// Subscribes to lifecycle events and starts when the app is resumed.
+  ///
+  /// Repeated calls while started have no effect.
   void start() {
     if (_started) {
       return;
@@ -53,6 +69,7 @@ class DeviceMonitor with WidgetsBindingObserver {
     }
   }
 
+  /// Pauses scheduling outside the foreground and refreshes on resume.
   @override
   void didChangeAppLifecycleState(final AppLifecycleState state) {
     if (!_started) {
@@ -65,6 +82,9 @@ class DeviceMonitor with WidgetsBindingObserver {
     }
   }
 
+  /// Removes the observer and stops scheduling. In-flight IO may finish.
+  ///
+  /// The persisted device identity survives disposal.
   void dispose() {
     if (!_started) {
       return;
