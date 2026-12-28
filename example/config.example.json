@@ -1,0 +1,7 @@
+{
+  "TB_SERVER": "https://thingsboard.example.org",
+  "TB_PROVISION_KEY": "YOUR_PROFILE_KEY",
+  "TB_PROVISION_SECRET": "YOUR_PROFILE_SECRET",
+  "API_PROBE": "https://api.example.org/",
+  "INTERNET_PROBE": "https://connectivitycheck.gstatic.com/generate_204"
+}
