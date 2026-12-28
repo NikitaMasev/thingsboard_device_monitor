@@ -1,5 +1,7 @@
 # thingsboard_device_monitor
 
+[![CI](https://github.com/NikitaMasev/thingsboard_device_monitor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NikitaMasev/thingsboard_device_monitor/actions/workflows/ci.yml)
+
 [English](#english) · [Русский](#russian) · [Example](example/lib/main.dart) · [Dashboard](doc/thingsboard.md)
 
 <a id="english"></a>
