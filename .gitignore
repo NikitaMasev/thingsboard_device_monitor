@@ -4,5 +4,15 @@ build/
 pubspec.lock
 .flutter-plugins*
 *.local.json
+*.jks
+*.keystore
+key.properties
+local.properties
+.env
+.env.*
 .idea/
 *.iml
+.gradle/
+node_modules/
+coverage/
+doc/api/
