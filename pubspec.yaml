@@ -1,7 +1,6 @@
 name: thingsboard_device_monitor
 description: Flutter monitoring for Android with ThingsBoard device provisioning, foreground heartbeats, HTTPS connectivity checks and remote settings.
 version: 0.1.0
-publish_to: none
 repository: https://github.com/NikitaMasev/thingsboard_device_monitor
 issue_tracker: https://github.com/NikitaMasev/thingsboard_device_monitor/issues
 topics:
