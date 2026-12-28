@@ -1,0 +1,566 @@
+{
+  "title": "Device Monitor",
+  "configuration": {
+    "widgets": {
+      "7c2dcb2c-aa45-42f3-9443-50300f3c7711": {
+        "id": "7c2dcb2c-aa45-42f3-9443-50300f3c7711",
+        "typeFullFqn": "tenant.mobile_monitor_fleet_v1",
+        "type": "latest",
+        "sizeX": 24,
+        "sizeY": 16,
+        "row": 0,
+        "col": 0,
+        "mobileOrder": 1,
+        "mobileHeight": 16,
+        "resizable": true,
+        "config": {
+          "showTitle": false,
+          "title": "Device Monitor",
+          "padding": "0px",
+          "margin": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "#f4f7fb",
+          "color": "#182b42",
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "enableDataExport": false,
+          "showLegend": false,
+          "useDashboardTimewindow": true,
+          "settings": {
+            "view": "fleet"
+          },
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "name": null,
+              "entityAliasId": "0b2548f0-9ef7-4819-9861-d1ed56f6c991",
+              "dataKeys": [
+                {
+                  "type": "attribute",
+                  "name": "model",
+                  "label": "model",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.03125
+                },
+                {
+                  "type": "attribute",
+                  "name": "androidVersion",
+                  "label": "androidVersion",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.0625
+                },
+                {
+                  "type": "attribute",
+                  "name": "androidSdk",
+                  "label": "androidSdk",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.09375
+                },
+                {
+                  "type": "attribute",
+                  "name": "appVersion",
+                  "label": "appVersion",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.125
+                },
+                {
+                  "type": "attribute",
+                  "name": "appBuild",
+                  "label": "appBuild",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.15625
+                },
+                {
+                  "type": "attribute",
+                  "name": "inactivityTimeout",
+                  "label": "inactivityTimeout",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.1875
+                },
+                {
+                  "type": "attribute",
+                  "name": "heartbeatIntervalSec",
+                  "label": "heartbeatIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.21875
+                },
+                {
+                  "type": "attribute",
+                  "name": "apiCheckIntervalSec",
+                  "label": "apiCheckIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.25
+                },
+                {
+                  "type": "attribute",
+                  "name": "internetCheckIntervalSec",
+                  "label": "internetCheckIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.28125
+                },
+                {
+                  "type": "attribute",
+                  "name": "internetUrls",
+                  "label": "internetUrls",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.3125
+                },
+                {
+                  "type": "timeseries",
+                  "name": "heartbeat",
+                  "label": "heartbeat",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.34375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "networkType",
+                  "label": "networkType",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "vpn",
+                  "label": "vpn",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.40625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "batteryPercent",
+                  "label": "batteryPercent",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.4375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiLatencyMs",
+                  "label": "apiLatencyMs",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.46875
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiStatus",
+                  "label": "apiStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.5
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiHttpStatus",
+                  "label": "apiHttpStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.53125
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiCheckedAt",
+                  "label": "apiCheckedAt",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.5625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetStatus",
+                  "label": "internetStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.59375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetHttpStatus",
+                  "label": "internetHttpStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetLatencyMs",
+                  "label": "internetLatencyMs",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.65625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetCheckedAt",
+                  "label": "internetCheckedAt",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.6875
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetResults",
+                  "label": "internetResults",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.71875
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "7c2dcb2c-aa45-42f3-9443-50300f3c7712": {
+        "id": "7c2dcb2c-aa45-42f3-9443-50300f3c7712",
+        "typeFullFqn": "tenant.mobile_monitor_fleet_v1",
+        "type": "latest",
+        "sizeX": 24,
+        "sizeY": 16,
+        "row": 0,
+        "col": 0,
+        "mobileOrder": 1,
+        "mobileHeight": 16,
+        "resizable": true,
+        "config": {
+          "showTitle": false,
+          "title": "Device Monitor",
+          "padding": "0px",
+          "margin": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "#f4f7fb",
+          "color": "#182b42",
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "enableDataExport": false,
+          "showLegend": false,
+          "useDashboardTimewindow": true,
+          "settings": {
+            "view": "device"
+          },
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "name": null,
+              "entityAliasId": "0b2548f0-9ef7-4819-9861-d1ed56f6c992",
+              "dataKeys": [
+                {
+                  "type": "attribute",
+                  "name": "model",
+                  "label": "model",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.03125
+                },
+                {
+                  "type": "attribute",
+                  "name": "androidVersion",
+                  "label": "androidVersion",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.0625
+                },
+                {
+                  "type": "attribute",
+                  "name": "androidSdk",
+                  "label": "androidSdk",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.09375
+                },
+                {
+                  "type": "attribute",
+                  "name": "appVersion",
+                  "label": "appVersion",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.125
+                },
+                {
+                  "type": "attribute",
+                  "name": "appBuild",
+                  "label": "appBuild",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.15625
+                },
+                {
+                  "type": "attribute",
+                  "name": "inactivityTimeout",
+                  "label": "inactivityTimeout",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.1875
+                },
+                {
+                  "type": "attribute",
+                  "name": "heartbeatIntervalSec",
+                  "label": "heartbeatIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.21875
+                },
+                {
+                  "type": "attribute",
+                  "name": "apiCheckIntervalSec",
+                  "label": "apiCheckIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.25
+                },
+                {
+                  "type": "attribute",
+                  "name": "internetCheckIntervalSec",
+                  "label": "internetCheckIntervalSec",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.28125
+                },
+                {
+                  "type": "attribute",
+                  "name": "internetUrls",
+                  "label": "internetUrls",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.3125
+                },
+                {
+                  "type": "timeseries",
+                  "name": "heartbeat",
+                  "label": "heartbeat",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.34375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "networkType",
+                  "label": "networkType",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "vpn",
+                  "label": "vpn",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.40625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "batteryPercent",
+                  "label": "batteryPercent",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.4375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiLatencyMs",
+                  "label": "apiLatencyMs",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.46875
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiStatus",
+                  "label": "apiStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.5
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiHttpStatus",
+                  "label": "apiHttpStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.53125
+                },
+                {
+                  "type": "timeseries",
+                  "name": "apiCheckedAt",
+                  "label": "apiCheckedAt",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.5625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetStatus",
+                  "label": "internetStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.59375
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetHttpStatus",
+                  "label": "internetHttpStatus",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetLatencyMs",
+                  "label": "internetLatencyMs",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.65625
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetCheckedAt",
+                  "label": "internetCheckedAt",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.6875
+                },
+                {
+                  "type": "timeseries",
+                  "name": "internetResults",
+                  "label": "internetResults",
+                  "settings": {},
+                  "color": "#007f70",
+                  "_hash": 0.71875
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Device Monitor",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "7c2dcb2c-aa45-42f3-9443-50300f3c7711": {
+                "sizeX": 24,
+                "sizeY": 16,
+                "row": 0,
+                "col": 0,
+                "mobileOrder": 1,
+                "mobileHeight": 16,
+                "resizable": true
+              }
+            },
+            "gridSettings": {
+              "columns": 24,
+              "margin": 0,
+              "outerMargin": false,
+              "layoutType": "default",
+              "backgroundColor": "#f4f7fb",
+              "autoFillHeight": true,
+              "mobileAutoFillHeight": true,
+              "mobileRowHeight": 64,
+              "backgroundSizeMode": "100%"
+            }
+          }
+        }
+      },
+      "device": {
+        "name": "${entityName}",
+        "root": false,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "7c2dcb2c-aa45-42f3-9443-50300f3c7712": {
+                "sizeX": 24,
+                "sizeY": 16,
+                "row": 0,
+                "col": 0,
+                "mobileOrder": 1,
+                "mobileHeight": 16,
+                "resizable": true
+              }
+            },
+            "gridSettings": {
+              "columns": 24,
+              "margin": 0,
+              "outerMargin": false,
+              "layoutType": "default",
+              "backgroundColor": "#f4f7fb",
+              "autoFillHeight": true,
+              "mobileAutoFillHeight": true,
+              "mobileRowHeight": 64,
+              "backgroundSizeMode": "100%"
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "0b2548f0-9ef7-4819-9861-d1ed56f6c991": {
+        "id": "0b2548f0-9ef7-4819-9861-d1ed56f6c991",
+        "alias": "App installations",
+        "filter": {
+          "type": "deviceType",
+          "resolveMultiple": true,
+          "deviceTypes": [
+            "Mobile Monitor"
+          ],
+          "deviceNameFilter": ""
+        }
+      },
+      "0b2548f0-9ef7-4819-9861-d1ed56f6c992": {
+        "id": "0b2548f0-9ef7-4819-9861-d1ed56f6c992",
+        "alias": "Selected installation",
+        "filter": {
+          "type": "stateEntity",
+          "resolveMultiple": false,
+          "stateEntityParamName": null,
+          "defaultStateEntity": null
+        }
+      }
+    },
+    "filters": {},
+    "settings": {
+      "stateControllerId": "entity",
+      "hideToolbar": true,
+      "showTitle": false,
+      "showDashboardTimewindow": false,
+      "showDashboardLogo": false,
+      "showFilters": false,
+      "showDashboardsSelect": false,
+      "showEntitiesSelect": false
+    },
+    "timewindow": {
+      "selectedTab": 0,
+      "realtime": {
+        "interval": 1000,
+        "timewindowMs": 60000
+      },
+      "aggregation": {
+        "type": "AVG",
+        "limit": 25000
+      },
+      "history": {
+        "historyType": 0,
+        "interval": 1000,
+        "timewindowMs": 60000
+      }
+    }
+  }
+}
