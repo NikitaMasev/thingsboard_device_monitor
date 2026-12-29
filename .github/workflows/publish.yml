@@ -1,0 +1,46 @@
+name: Publish to pub.dev
+
+on:
+  push:
+    tags: ['v[0-9]*']
+  # Manual runs only validate the package and inspect its archive.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Check package version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match the tag to pubspec.yaml
+        shell: bash
+        run: |
+          version=$(ruby -ryaml -e 'puts YAML.safe_load_file("pubspec.yaml").fetch("version")')
+          echo "Package version: $version"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::Expected tag v$version for this pubspec.yaml"
+            exit 1
+          fi
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+    with:
+      use-flutter: true
+      test-run: ${{ github.event_name != 'push' || github.ref_type != 'tag' }}
