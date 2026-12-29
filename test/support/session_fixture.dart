@@ -105,11 +105,11 @@ final class _Device implements DeviceInfoProvider {
 final class _Probe implements ConnectivityProbe {
   _Probe(this._run);
 
-  final Probe? _run;
+  final Probe _run;
 
   @override
   Future<ProbeResult> check(final Uri uri, final ProbeTarget target) =>
-      _run!(uri, target);
+      _run(uri, target);
 }
 
 DeviceMonitor testMonitor(
@@ -124,7 +124,9 @@ DeviceMonitor testMonitor(
   MonitoringScheduler(
     session: session,
     device: _Device(attributes, () => sample(session.config)),
-    probe: _Probe(runProbe),
+    probe: _Probe(
+      runProbe ?? (_, _) => throw StateError('Unexpected probe in test'),
+    ),
     metrics: metrics,
     onEvent: onEvent,
     onFailure: onFailure,
