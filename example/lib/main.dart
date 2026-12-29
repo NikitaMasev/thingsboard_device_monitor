@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monitor_example/config.dart';
 import 'package:thingsboard_device_monitor/thingsboard_device_monitor.dart';
 
