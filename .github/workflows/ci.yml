@@ -63,9 +63,11 @@ jobs:
         run: flutter pub get
       - name: Check formatting
         if: matrix.sdk == 'stable'
-        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+        run: dart format --output=none --set-exit-if-changed lib test tool example/lib example/test
       - name: Analyze package and example
         run: flutter analyze --no-pub
+      - name: Test release preparation
+        run: flutter test --no-pub tool/test
       - name: Test the package with line coverage
         run: flutter test --no-pub --coverage
       - name: Summarize library coverage

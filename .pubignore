@@ -18,6 +18,7 @@ coverage/
 doc/api/
 .github/
 test/
+tool/
 example/android/
 example/test/
 thingsboard/test/

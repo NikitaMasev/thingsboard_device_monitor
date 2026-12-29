@@ -18,23 +18,20 @@ jobs:
     name: Check package version and preview release notes
     outputs:
       notes: ${{ steps.version.outputs.notes }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+      - run: flutter pub get --no-example
       - name: Match the tag and changelog to pubspec.yaml
         id: version
-        shell: bash
-        run: |
-          version=$(ruby -ryaml -e 'puts YAML.safe_load_file("pubspec.yaml").fetch("version")')
-          echo "Package version: $version"
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
-            echo "::error::Expected tag v$version for this pubspec.yaml"
-            exit 1
-          fi
-          node .github/release-notes.mjs "$version"
+        run: dart run tool/prepare_release.dart
 
   checks:
     needs: version
@@ -63,6 +60,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NOTES: ${{ needs.version.outputs.notes }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         shell: bash
         run: |
           tag="$GITHUB_REF_NAME"
@@ -72,7 +70,7 @@ jobs:
           fi
           test -n "$NOTES"
           flags=()
-          if [[ "${tag%%+*}" == *-* ]]; then
+          if [[ "$PRERELEASE" == true ]]; then
             flags+=(--prerelease)
           fi
           printf '%s\n' "$NOTES" | gh release create "$tag" --verify-tag \

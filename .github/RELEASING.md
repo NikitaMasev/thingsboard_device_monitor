@@ -6,6 +6,10 @@
 
 Each Flutter job reports library line coverage in its job summary. Download the corresponding `coverage-flutter-*` artifact within 14 days to inspect `lcov.info`. Example and JavaScript tests run separately and do not count toward library coverage. A missing or empty report fails the job. There is no minimum percentage.
 
+## Preview release notes locally
+
+From the repository root, run `flutter pub get`, then `dart run tool/prepare_release.dart`. The script reads `pubspec.yaml` and `CHANGELOG.md` and prints a preview. It does not publish anything. Run `flutter test tool/test` to check the release tooling separately from library coverage.
+
 ## Rehearse a release
 
 In [Publish to pub.dev](https://github.com/NikitaMasev/thingsboard_device_monitor/actions/workflows/publish.yml), select **Run workflow** on main. Manual runs use the Dart publishing workflow's `test-run` option to validate and inspect the archive. The run summary previews the GitHub Release notes. Manual runs neither upload to pub.dev nor create a GitHub Release. Do not push a test version tag.
