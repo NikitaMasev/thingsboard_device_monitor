@@ -3,7 +3,7 @@ name: Publish to pub.dev
 on:
   push:
     tags: ['v[0-9]*']
-  # Manual runs only validate the package and inspect its archive.
+  # Manual runs preview the notes and verify the package without publishing.
   workflow_dispatch:
 
 permissions:
@@ -15,14 +15,17 @@ concurrency:
 
 jobs:
   version:
-    name: Check package version
+    name: Check package version and preview release notes
+    outputs:
+      notes: ${{ steps.version.outputs.notes }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Match the tag to pubspec.yaml
+      - name: Match the tag and changelog to pubspec.yaml
+        id: version
         shell: bash
         run: |
           version=$(ruby -ryaml -e 'puts YAML.safe_load_file("pubspec.yaml").fetch("version")')
@@ -31,6 +34,7 @@ jobs:
             echo "::error::Expected tag v$version for this pubspec.yaml"
             exit 1
           fi
+          node .github/release-notes.mjs "$version"
 
   checks:
     needs: version
@@ -44,3 +48,32 @@ jobs:
     with:
       use-flutter: true
       test-run: ${{ github.event_name != 'push' || github.ref_type != 'tag' }}
+
+  release:
+    name: Create GitHub Release
+    needs: [version, publish]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the changelog entry for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ needs.version.outputs.notes }}
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if gh release view "$tag" --json url --jq .url; then
+            echo "Release already exists. Leaving it unchanged."
+            exit 0
+          fi
+          test -n "$NOTES"
+          flags=()
+          if [[ "${tag%%+*}" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          printf '%s\n' "$NOTES" | gh release create "$tag" --verify-tag \
+            --title "$tag" --notes-file - "${flags[@]}"
