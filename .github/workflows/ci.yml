@@ -53,10 +53,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-jdk: false
+          # Both jobs use the same Android project. Only stable saves its cache.
+          cache-read-only: ${{ matrix.sdk != 'stable' }}
+          cache-dependency-path: |
+            example/android/**/*.gradle.kts
+            example/android/gradle.properties
+            example/android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.yaml
+            example/pubspec.yaml
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ matrix.version }}
           channel: stable
+          cache: true
+          pub-cache: true
+          # This library does not check in pubspec.lock files.
+          pub-cache-key: flutter-pub-:os:-:arch:-:hash:-${{ hashFiles('pubspec.yaml', 'example/pubspec.yaml', 'tool/pubspec.yaml') }}
       - name: Show resolved SDK versions
         run: flutter --version
       - name: Resolve package and example dependencies
