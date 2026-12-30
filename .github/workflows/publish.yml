@@ -25,13 +25,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
         with:
-          channel: stable
-      - run: flutter pub get --no-example
+          sdk: stable
+      - name: Resolve release tool dependencies
+        working-directory: tool
+        run: dart pub get
       - name: Match the tag and changelog to pubspec.yaml
         id: version
-        run: dart run tool/prepare_release.dart
+        working-directory: tool
+        run: dart run prepare_release.dart
 
   checks:
     needs: version

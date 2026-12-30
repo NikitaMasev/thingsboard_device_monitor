@@ -8,7 +8,16 @@ Each Flutter job reports library line coverage in its job summary. Download the 
 
 ## Preview release notes locally
 
-From the repository root, run `flutter pub get`, then `dart run tool/prepare_release.dart`. The script reads `pubspec.yaml` and `CHANGELOG.md` and prints a preview. It does not publish anything. Run `flutter test tool/test` to check the release tooling separately from library coverage.
+The release tool is a standalone Dart package. Run these commands from the repository root with Dart 3.12 or later.
+
+```sh
+cd tool
+dart pub get
+dart test
+dart run prepare_release.dart
+```
+
+The script reads the repository's root `pubspec.yaml` and `CHANGELOG.md` and prints a preview. It does not publish anything. The release preparation job uses only Dart. CI runs the tool tests on both Dart versions bundled with the Flutter matrix, separately from library coverage.
 
 ## Rehearse a release
 

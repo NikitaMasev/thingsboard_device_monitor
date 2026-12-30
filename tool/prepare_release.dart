@@ -5,10 +5,11 @@ import 'package:yaml/yaml.dart';
 
 void main() {
   final env = Platform.environment;
+  final root = Platform.script.resolve('../');
   try {
     final release = prepareRelease(
-      pubspec: File('pubspec.yaml').readAsStringSync(),
-      changelog: File('CHANGELOG.md').readAsStringSync(),
+      pubspec: File.fromUri(root.resolve('pubspec.yaml')).readAsStringSync(),
+      changelog: File.fromUri(root.resolve('CHANGELOG.md')).readAsStringSync(),
       event: env['GITHUB_EVENT_NAME'],
       ref: env['GITHUB_REF'],
     );
